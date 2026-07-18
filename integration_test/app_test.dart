@@ -81,5 +81,21 @@ void main() {
     await tester.tap(find.text('By failure rate'));
     await tester.pumpAndSettle();
     expect(find.text('By failure rate'), findsOneWidget);
+
+    // Every question was answered correctly, so the grid should show at
+    // least one "correct" icon before the data gets wiped below.
+    expect(find.byIcon(Icons.check_circle), findsWidgets);
+
+    // The hidden developer gesture: long-press the app title to delete results.
+    await tester.longPress(find.text('Multiplication Practice'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete all results?'), findsOneWidget);
+
+    await tester.tap(find.text('Delete all results'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('All results deleted.'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsNothing);
+    expect(find.byIcon(Icons.cancel), findsNothing);
   });
 }

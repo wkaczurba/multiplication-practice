@@ -30,6 +30,15 @@ class AppDatabase extends _$AppDatabase {
   @override
   DriftDatabaseOptions get options =>
       const DriftDatabaseOptions(storeDateTimeAsText: true);
+
+  /// Wipes all practice history. Intended for the hidden developer menu only
+  /// — there is no undo.
+  Future<void> clearAllData() {
+    return transaction(() async {
+      await delete(answers).go();
+      await delete(sessions).go();
+    });
+  }
 }
 
 LazyDatabase _openConnection() {

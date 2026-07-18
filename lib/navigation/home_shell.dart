@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../features/analysis/presentation/screens/analysis_screen.dart';
 import '../features/questioning/presentation/questioning_module.dart';
+import 'developer_menu_trigger.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -23,7 +24,11 @@ class _HomeShellState extends State<HomeShell> {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Multiplication Practice')),
+      appBar: AppBar(
+        title: const DeveloperMenuTrigger(
+          child: Text('Multiplication Practice'),
+        ),
+      ),
       body: IndexedStack(index: _tabIndex, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tabIndex,
