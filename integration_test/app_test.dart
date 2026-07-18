@@ -36,6 +36,12 @@ void main() {
     await tester.drag(find.byType(Slider), const Offset(-1000, 0));
     await tester.pumpAndSettle();
 
+    // Narrow the operand range to 5-9 to verify the range picker is honored.
+    final rangeSlider = tester.widget<RangeSlider>(find.byType(RangeSlider));
+    rangeSlider.onChanged!(const RangeValues(5, 9));
+    await tester.pumpAndSettle();
+    expect(find.text('Number range: 5 – 9'), findsOneWidget);
+
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
 
@@ -47,6 +53,8 @@ void main() {
       state = container.read(sessionControllerProvider);
       expect(state, isA<SessionAsking>());
       final pair = (state as SessionAsking).pair;
+      expect(pair.a, inInclusiveRange(5, 9));
+      expect(pair.b, inInclusiveRange(5, 9));
 
       await tester.enterText(find.byType(TextField), '${pair.a * pair.b}');
       await tester.tap(find.text('Submit'));

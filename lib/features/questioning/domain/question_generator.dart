@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import '../../../core/constants.dart';
+import '../../../core/operand_range.dart';
 
 class QuestionPair {
   final int a;
@@ -13,14 +13,18 @@ class QuestionGenerator {
 
   QuestionGenerator({Random? random}) : _random = random ?? Random();
 
-  QuestionPair next({QuestionPair? previous}) {
+  QuestionPair next({required OperandRange range, QuestionPair? previous}) {
+    final span = range.max - range.min + 1;
+    final onlyOnePossiblePair = span <= 1;
+
     QuestionPair candidate;
     do {
       candidate = QuestionPair(
-        _random.nextInt(kMaxOperand - kMinOperand + 1) + kMinOperand,
-        _random.nextInt(kMaxOperand - kMinOperand + 1) + kMinOperand,
+        _random.nextInt(span) + range.min,
+        _random.nextInt(span) + range.min,
       );
-    } while (previous != null &&
+    } while (!onlyOnePossiblePair &&
+        previous != null &&
         candidate.a == previous.a &&
         candidate.b == previous.b);
     return candidate;

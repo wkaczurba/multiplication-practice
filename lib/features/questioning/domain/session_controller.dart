@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants.dart';
+import '../../../core/operand_range.dart';
 import '../../../data/db/dao_providers.dart';
 import '../../../data/db/daos/answer_dao.dart';
 import '../../../data/db/daos/session_dao.dart';
@@ -18,6 +20,7 @@ class SessionController extends StateNotifier<SessionState> {
   final SessionDao _sessionDao;
   final AnswerDao _answerDao;
   final QuestionGenerator _generator;
+  OperandRange _range = const OperandRange(min: kMinOperand, max: kMaxOperand);
 
   SessionController({
     required SessionDao sessionDao,
@@ -28,7 +31,8 @@ class SessionController extends StateNotifier<SessionState> {
         _generator = generator ?? QuestionGenerator(),
         super(const SessionSetup());
 
-  Future<void> start(int numQuestions) async {
+  Future<void> start(int numQuestions, OperandRange range) async {
+    _range = range;
     final startedAt = DateTime.now();
     final sessionId = await _sessionDao.startSession(
       numQuestions: numQuestions,
@@ -38,7 +42,7 @@ class SessionController extends StateNotifier<SessionState> {
       sessionId: sessionId,
       questionIndex: 0,
       totalQuestions: numQuestions,
-      pair: _generator.next(),
+      pair: _generator.next(range: _range),
       askedAt: DateTime.now(),
       answersSoFar: const [],
     );
@@ -89,7 +93,7 @@ class SessionController extends StateNotifier<SessionState> {
       sessionId: current.sessionId,
       questionIndex: current.questionIndex + 1,
       totalQuestions: current.totalQuestions,
-      pair: _generator.next(previous: current.lastAnswer.pair),
+      pair: _generator.next(range: _range, previous: current.lastAnswer.pair),
       askedAt: DateTime.now(),
       answersSoFar: current.answersSoFar,
     );

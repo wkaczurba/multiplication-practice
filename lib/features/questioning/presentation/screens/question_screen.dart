@@ -75,6 +75,7 @@ class _QuestionScreenState extends ConsumerState<QuestionScreen> {
               FeedbackBanner(answer: lastAnswer),
               const SizedBox(height: 24),
               FilledButton(
+                autofocus: true,
                 onPressed: notifier.nextQuestion,
                 child: Text(isLastQuestion ? 'See results' : 'Next'),
               ),
