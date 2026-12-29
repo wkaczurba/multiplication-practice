@@ -25,32 +25,32 @@ flutter test                                            # unit + widget tests
 flutter test integration_test/app_test.dart -d linux    # full app-driven test
 ```
 
-## Building
+## Cleaning up build files
 
-Run `flutter pub get` once after cloning, before any of the below.
+From the project root, run the following command to remove generated files
+in `build/` and `.dart_tool/`. Copy any release bundles you want to keep
+out of `build/` first.
+
+```bash
+flutter clean
+```
+
+On Linux, `./clean.sh` runs the same cleanup. Use `./run_linux.sh` to
+restore dependencies, rebuild and launch the app. The first build after
+cleanup may need internet access to download SQLite sources. Practice
+history lives outside the project and survives cleanup.
+
+## Building
 
 ### Linux
 
 ```bash
-flutter run -d linux            # debug run
-flutter build linux             # release bundle -> build/linux/x64/release/bundle/
+./run_linux.sh             # Restore as needed and launch in debug mode
+flutter build linux        # Release bundle in build/linux/x64/release/bundle/
 ```
 
-**Toolchain note (this machine only):** `clang++` — which Flutter's Linux
-desktop build always uses, regardless of `CC`/`CXX` — resolves to the GCC 12
-toolchain directory for its standard library search path, but only
-`libstdc++-11-dev` is installed here, not GCC 12's C++ dev headers/libs. This
-makes the build fail with `cannot find -lstdc++` or `'type_traits' file not
-found`. Workaround (no system changes required) — export these first:
-
-```bash
-export LIBRARY_PATH=/usr/lib/gcc/x86_64-linux-gnu/11
-export CPLUS_INCLUDE_PATH=/usr/include/c++/11:/usr/include/x86_64-linux-gnu/c++/11
-```
-
-The real fix is `sudo apt install libstdc++-12-dev`, which isn't done here
-since it's a system-wide package change. A machine with matching GCC/clang
-versions installed won't need either the export or the fix.
+The launcher also works from outside the project directory. It uses the
+GCC 11 headers when the GCC 12 headers are missing on this machine.
 
 ### Windows
 
